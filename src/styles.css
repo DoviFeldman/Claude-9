@@ -1005,7 +1005,8 @@ body.eyedropping .canvas-scroll, body.eyedropping .canvas-scroll canvas { cursor
   .draw-hint { display: none; }
   .draw-hint + .panel-heading { margin-top: 0; }
 
-  .popover-panel {
+  /* (Download stays a dropdown under its button) */
+  .popover-panel:not(.download-panel) {
     top: auto !important; left: 0 !important; right: 0; bottom: 0;
     width: auto; min-width: 0; max-height: 58dvh;
     padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
@@ -1015,20 +1016,15 @@ body.eyedropping .canvas-scroll, body.eyedropping .canvas-scroll canvas { cursor
     overscroll-behavior: contain;
     animation: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .popover-panel .grabber { position: sticky; top: 0; z-index: 3; margin: 0 -16px; width: calc(100% + 32px); background: #fff; }
+  .download-panel .grabber { display: none; }
+  .popover-panel:not(.download-panel) .grabber { position: sticky; top: 0; z-index: 3; margin: 0 -16px; width: calc(100% + 32px); background: #fff; }
   .popover-panel > :not(.grabber) { width: 100%; max-width: 520px; margin-left: auto; margin-right: auto; }
   .popover-panel .color-picker, .popover-panel .fill-picker { width: 100%; }
-  .download-panel { max-height: 78dvh; }
   .meta-tabs .chip { white-space: nowrap; padding: 0 12px; }
   .font-list { max-height: none; overflow: visible; }
   .font-search { position: sticky; top: 22px; z-index: 2; box-shadow: 0 0 0 6px #fff; }
   .font-search:focus-within { box-shadow: 0 0 0 3px var(--violet-soft), 0 0 0 6px #fff; }
   .cp-swatches { grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 8px; }
-  .dl-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .dl-format { flex-direction: column; justify-content: center; gap: 0; padding: 10px 4px; border-color: var(--line); }
-  .dl-format-name { width: auto; }
-  .dl-format svg, .dl-format-note { display: none; }
-  .dl-footer { bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 0; }
 
   /* comfortable touch targets; 16px text stops iOS zooming into inputs */
   input:not([type='range']):not([type='checkbox']), select, textarea { font-size: 16px !important; }
@@ -1085,11 +1081,11 @@ body.eyedropping .canvas-scroll, body.eyedropping .canvas-scroll canvas { cursor
   .app { --rail-h: 42px; }
   .topbar { height: calc(46px + env(safe-area-inset-top, 0px)); }
   .rail-item { flex-direction: row; gap: 7px; max-width: 130px; font-size: 12px; }
-  .panel, .popover-panel { max-height: 64dvh; }
+  .panel, .popover-panel:not(.download-panel) { max-height: 64dvh; }
+  .download-panel { max-height: calc(100dvh - 62px); }
   .panel-draw { max-height: 44dvh; }
   .shape-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
   .bottombar { height: 34px; }
-  .dl-formats { grid-template-columns: repeat(6, 1fr); }
   .crop-actions { bottom: 84px; }
   .modal { max-height: 94dvh; padding: 16px 18px; overflow-y: auto; }
   .modal-wide .modal-sub { display: none; }
