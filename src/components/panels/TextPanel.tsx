@@ -49,7 +49,7 @@ export function TextPanel() {
         Add a little bit of body text
       </button>
       <div className="hint">
-        Double-click any text on the canvas to edit it. Use the toolbar for font,
+        Double-click (or double-tap) any text on the canvas to edit it. Use the toolbar for font,
         size, color, spacing, effects and more.
       </div>
 

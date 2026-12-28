@@ -35,7 +35,7 @@ export function UploadsPanel() {
           e.target.value = '';
         }}
       />
-      <button className="btn-primary full" onClick={() => fileRef.current?.click()}>
+      <button className="btn-primary full upload-btn" onClick={() => fileRef.current?.click()}>
         <Icon name="uploads" size={18} /> Upload files
       </button>
       <div className="hint">

@@ -8,8 +8,7 @@ export function DrawPanel() {
 
   return (
     <div className="panel-scroll">
-      <div className="panel-heading">Draw</div>
-      <div className="hint" style={{ marginTop: 0 }}>
+      <div className="hint draw-hint">
         Drawing mode is on — drag on the canvas to draw. Close this panel (or press Esc)
         to go back to selecting. Drawn strokes become objects you can select, move and delete.
       </div>

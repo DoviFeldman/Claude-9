@@ -6,6 +6,7 @@ import { importFiles } from '../editor/importers';
 import { exportProject, openProjectDialog } from '../editor/project';
 import { Icon } from './icons';
 import { CropOverlay } from './CropOverlay';
+import { scrollToActivePage } from './BottomBar';
 
 /** Zoom so the document point under (clientX, clientY) stays put on screen. */
 function zoomAtPoint(el: HTMLDivElement, next: number, clientX: number, clientY: number): void {
@@ -68,6 +69,17 @@ export function CanvasArea() {
     const id = requestAnimationFrame(() => editor.recalcOffsets());
     return () => cancelAnimationFrame(id);
   }, [version]);
+
+  // a newly added page is usually below the fold — bring it into view
+  const pageCount = editor.pages.length;
+  const prevCount = useRef(pageCount);
+  useEffect(() => {
+    const added = pageCount > prevCount.current;
+    prevCount.current = pageCount;
+    if (!added) return;
+    const id = requestAnimationFrame(scrollToActivePage);
+    return () => cancelAnimationFrame(id);
+  }, [pageCount]);
 
   // observe viewport size for fit-zoom
   useEffect(() => {
@@ -275,7 +287,7 @@ export function CanvasArea() {
     >
       <div className="pages-column">
         {pages.map((p, i) => (
-          <div className="page-block" key={p.id} style={{ width: docW * zoom }}>
+          <div className={`page-block${editor.activePageId === p.id ? ' active' : ''}`} key={p.id} style={{ width: docW * zoom }}>
             <div className={`page-header${editor.activePageId === p.id ? ' active' : ''}`}>
               <span className="page-title" onClick={() => editor.setActivePage(p.id)}>
                 Page {i + 1} of {pages.length}

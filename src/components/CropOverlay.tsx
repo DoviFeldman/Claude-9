@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { editor } from '../editor/Editor';
 import { useEditor } from '../editor/useEditor';
 
@@ -56,9 +57,11 @@ export function CropOverlay() {
     const onUp = () => { dragRef.current = null; };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
   }, []);
 
@@ -124,10 +127,14 @@ export function CropOverlay() {
           />
         ))}
       </div>
-      <div className="crop-actions" style={{ transform: `rotate(${-(img.angle ?? 0)}deg)` }}>
-        <button className="btn-secondary" onClick={() => editor.cancelCrop()}>Cancel</button>
-        <button className="btn-primary" onClick={() => void editor.applyCrop(rect)}>Apply crop</button>
-      </div>
+      {/* pinned to the screen so it stays reachable at any zoom or rotation */}
+      {createPortal(
+        <div className="crop-actions">
+          <button className="btn-secondary" onClick={() => editor.cancelCrop()}>Cancel</button>
+          <button className="btn-primary" onClick={() => void editor.applyCrop(rect)}>Apply crop</button>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

@@ -11,8 +11,8 @@ const FORMATS: { id: ExportFormat; label: string; note: string }[] = [
   { id: 'png', label: 'PNG', note: 'Crisp, supports transparency' },
   { id: 'pdf', label: 'PDF', note: 'Documents & print' },
   { id: 'svg', label: 'SVG', note: 'Scalable vector' },
-  { id: 'html', label: 'HTML', note: 'Web page — text stays selectable' },
-  { id: 'dxf', label: 'DXF', note: 'CAD drawing — clean vector outlines' },
+  { id: 'html', label: 'HTML', note: 'Web page, real text' },
+  { id: 'dxf', label: 'DXF', note: 'CAD vector outlines' },
 ];
 
 const COMPRESSION_CHOICES: { id: ExportCompression; label: string }[] = [
@@ -41,7 +41,7 @@ export function DownloadMenu() {
       align="right"
       panelClassName="download-panel"
       button={(open) => (
-        <button className="btn-primary download-btn">
+        <button className="btn-primary download-btn" aria-label="Download">
           <Icon name="download" size={18} />
           <span>Download</span>
           <Icon name="chevronDown" size={14} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }} />
@@ -99,6 +99,7 @@ export function DownloadMenu() {
               Transparent background
             </label>
           )}
+          <div className="dl-footer">
           {(format === 'jpg' || format === 'png' || format === 'pdf') && <SizeLine format={format} scope={scope} compression={compression} />}
           <button
             className="btn-primary full"
@@ -110,6 +111,7 @@ export function DownloadMenu() {
             {busy ? 'Preparing…' : `Download ${format.toUpperCase()}`}
           </button>
           <MetaRow close={close} />
+          </div>
         </div>
       )}
     </Popover>

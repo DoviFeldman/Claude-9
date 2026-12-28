@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as fabric from 'fabric';
+import { isCompact } from '../compact';
 import { anyToHex } from '../editor/colors';
 import { editor, ensureFont, isTextObject } from '../editor/Editor';
 import { addGoogleFont, allFonts } from '../editor/fonts';
@@ -54,7 +55,7 @@ function FontSelect({ obj }: { obj: fabric.FabricObject }) {
           <div className="font-search">
             <Icon name="search" size={15} />
             <input
-              autoFocus
+              autoFocus={!isCompact()} // don't pop the phone keyboard over the list
               placeholder="Search fonts"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -112,15 +113,23 @@ function FontSizeControl({ obj }: { obj: fabric.FabricObject }) {
     const clamped = Math.max(4, Math.min(500, next));
     editor.setProps({ fontSize: clamped / (obj.scaleY || 1) });
   };
+  // free typing: apply on Enter/blur, so clearing the box or typing "120"
+  // doesn't get clamped halfway through
+  const [draft, setDraft] = useState<string | null>(null);
+  const commitDraft = () => {
+    const v = parseInt(draft ?? '', 10);
+    if (!Number.isNaN(v) && v !== size) apply(v);
+    setDraft(null);
+  };
   return (
     <div className="font-size">
       <button className="icon-btn small" onClick={() => apply(size - 2)} title="Decrease font size"><Icon name="minus" size={14} /></button>
       <input
-        value={size}
-        onChange={(e) => {
-          const v = parseInt(e.target.value, 10);
-          if (!Number.isNaN(v)) apply(v);
-        }}
+        value={draft ?? size}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commitDraft}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
         inputMode="numeric"
         aria-label="Font size"
       />
@@ -671,12 +680,14 @@ function CommonControls({ obj, kind }: { obj: fabric.FabricObject; kind: SelKind
       <button className={`icon-btn${locked ? ' on' : ''}`} onClick={() => editor.toggleLock()} title={locked ? 'Unlock' : 'Lock'}>
         <Icon name={locked ? 'lock' : 'unlock'} size={18} />
       </button>
+      <div className="tb-pin">
       <button className="icon-btn" onClick={() => void editor.duplicateSelected()} title="Duplicate (Ctrl+D)">
         <Icon name="duplicate" size={18} />
       </button>
       <button className="icon-btn" onClick={() => editor.deleteSelected()} title="Delete (Del)">
         <Icon name="trash" size={18} />
       </button>
+      </div>
     </>
   );
 }
@@ -723,8 +734,11 @@ export function ContextToolbar() {
               onGradient={(spec, final) => editor.setPageGradient(spec, final)}
             />
           </Popover>
-          <span className="toolbar-hint">
+          <span className="toolbar-hint wide-only">
             Select something on a page to edit it — or add shapes, text and uploads from the left panel.
+          </span>
+          <span className="toolbar-hint compact-only">
+            Tap an item to edit it, or add one below.
           </span>
         </>
       )}

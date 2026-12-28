@@ -124,9 +124,44 @@ function AboutPanel() {
   );
 }
 
+function NewPanel({ close }: { close: () => void }) {
+  return (
+    <div className="new-panel">
+      <div className="panel-title">Start a new design?</div>
+      <div className="hint">This clears everything on the canvas. Save first if you want to keep it.</div>
+      <div className="new-actions">
+        <button className="btn-secondary" onClick={close}>Cancel</button>
+        <button className="btn-danger" onClick={() => { editor.newDocument(); close(); }}>Clear &amp; start new</button>
+      </div>
+    </div>
+  );
+}
+
+/** Phones: file actions live in one menu so undo, redo and Download always fit. */
+function FileMenu({ close }: { close: () => void }) {
+  const [view, setView] = useState<'menu' | 'resize' | 'new'>('menu');
+  if (view === 'resize') return <ResizePanel close={close} />;
+  if (view === 'new') return <NewPanel close={close} />;
+  return (
+    <div className="file-menu">
+      <button onClick={() => { close(); void exportProject(); }}>
+        <Icon name="save" /><span>Save project<small>A file you can reopen or share</small></span>
+      </button>
+      <button onClick={() => { close(); openProjectDialog(); }}>
+        <Icon name="folder" /><span>Open project<small>Continue from a saved file</small></span>
+      </button>
+      <button onClick={() => setView('resize')}>
+        <Icon name="fit" /><span>Resize canvas<small>{editor.docW} × {editor.docH} px</small></span>
+      </button>
+      <button onClick={() => setView('new')}>
+        <Icon name="file" /><span>New design<small>Start over with a blank page</small></span>
+      </button>
+    </div>
+  );
+}
+
 export function TopBar() {
   useEditor();
-  const [confirmNew, setConfirmNew] = useState(false);
 
   return (
     <header className="topbar">
@@ -147,43 +182,47 @@ export function TopBar() {
         >
           <AboutPanel />
         </Popover>
-        <div className="topbar-sep" />
         <Popover
+          className="compact-only"
+          title="Menu"
+          button={<button className="icon-btn" aria-label="Menu"><Icon name="menu" size={20} /></button>}
+        >
+          {(close) => <FileMenu close={close} />}
+        </Popover>
+        <div className="topbar-sep wide-only" />
+        <Popover
+          className="wide-only"
           title="Resize the canvas"
           button={<button className="tb-btn"><Icon name="fit" size={17} /><span className="tb-label">Resize</span></button>}
         >
           {(close) => <ResizePanel close={close} />}
         </Popover>
         <button
-          className="tb-btn"
+          className="tb-btn wide-only"
           onClick={() => void exportProject()}
           title="Save as a project file (.opencanvas) you can reopen or share for editing (Ctrl+S)"
         >
-          <Icon name="save" size={17} /><span>Save</span>
+          <Icon name="save" size={17} /><span className="tb-label">Save</span>
         </button>
         <button
-          className="tb-btn"
+          className="tb-btn wide-only"
           onClick={() => openProjectDialog()}
           title="Open a saved .opencanvas project (Ctrl+O)"
         >
-          <Icon name="folder" size={17} /><span>Open</span>
+          <Icon name="folder" size={17} /><span className="tb-label">Open</span>
         </button>
-        {!confirmNew ? (
-          <button className="tb-btn" onClick={() => setConfirmNew(true)} title="Start a new design">
-            <Icon name="file" size={17} /><span className="tb-label">New</span>
-          </button>
-        ) : (
-          <span className="confirm-new">
-            Clear this design?
-            <button className="tb-btn danger" onClick={() => { editor.newDocument(); setConfirmNew(false); }}>Yes, clear</button>
-            <button className="tb-btn" onClick={() => setConfirmNew(false)}>Cancel</button>
-          </span>
-        )}
-        <div className="topbar-sep" />
-        <button className="icon-btn" disabled={!editor.canUndo} onClick={() => void editor.undo()} title="Undo (Ctrl+Z)">
+        <Popover
+          className="wide-only"
+          title="Start a new design"
+          button={<button className="tb-btn"><Icon name="file" size={17} /><span className="tb-label">New</span></button>}
+        >
+          {(close) => <NewPanel close={close} />}
+        </Popover>
+        <div className="topbar-sep wide-only" />
+        <button className="icon-btn" disabled={!editor.canUndo} onClick={() => void editor.undo()} title="Undo (Ctrl+Z)" aria-label="Undo">
           <Icon name="undo" />
         </button>
-        <button className="icon-btn" disabled={!editor.canRedo} onClick={() => void editor.redo()} title="Redo (Ctrl+Y)">
+        <button className="icon-btn" disabled={!editor.canRedo} onClick={() => void editor.redo()} title="Redo (Ctrl+Y)" aria-label="Redo">
           <Icon name="redo" />
         </button>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Grabber } from './Grabber';
 
 interface PopoverProps {
   button: ReactNode | ((open: boolean) => ReactNode);
@@ -15,7 +16,7 @@ interface PopoverProps {
 /**
  * Toolbar button + floating panel. The panel is portaled to <body> with fixed
  * positioning so scrollable/clipping ancestors (like the context toolbar)
- * can't cut it off. Closes on outside click / Escape.
+ * can't cut it off. On phones CSS turns the panel into a bottom sheet. Closes on outside click / Escape.
  */
 export function Popover({ button, children, className, panelClassName, align = 'left', title, disabled, onClose }: PopoverProps) {
   const [open, setOpen] = useState(false);
@@ -51,7 +52,10 @@ export function Popover({ button, children, className, panelClassName, align = '
       onClose?.();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); onClose?.(); }
+      if (e.key !== 'Escape') return;
+      e.stopPropagation(); // only close this menu — don't also deselect the element
+      setOpen(false);
+      onClose?.();
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -79,6 +83,7 @@ export function Popover({ button, children, className, panelClassName, align = '
             className={`popover-panel ${panelClassName ?? ''}`}
             style={{ position: 'fixed', top: pos.top, left: pos.left }}
           >
+            <Grabber onClose={close} />
             {typeof children === 'function' ? children(close) : children}
           </div>,
           document.body,
