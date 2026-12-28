@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TEMPLATES, pxToSize, ratioLabel, sizeToPx, type SizeUnit } from '../../constants';
+import { isCompact } from '../../compact';
 import { editor } from '../../editor/Editor';
 import { useEditor } from '../../editor/useEditor';
 
@@ -11,9 +12,15 @@ export function DesignPanel() {
 
   const groups = [...new Set(TEMPLATES.map((t) => t.group))];
 
+  // on phones the panel covers the page, so get out of the way to show the result
+  const resize = (nw: number, nh: number) => {
+    editor.setDocSize(nw, nh);
+    if (isCompact()) editor.setPanelTab(null);
+  };
+
   const apply = () => {
     const [wPx, hPx] = sizeToPx(parseFloat(w) || 0, parseFloat(h) || 0, unit);
-    if (wPx >= 16 && hPx >= 16) editor.setDocSize(wPx, hPx);
+    if (wPx >= 16 && hPx >= 16) resize(wPx, hPx);
   };
 
   return (
@@ -24,6 +31,7 @@ export function DesignPanel() {
         <span className="size-x">×</span>
         <input value={h} onChange={(e) => setH(e.target.value)} inputMode="decimal" aria-label="Height" />
         <select
+          aria-label="Unit"
           value={unit}
           onChange={(e) => {
             const u = e.target.value as SizeUnit;
@@ -51,7 +59,7 @@ export function DesignPanel() {
             {TEMPLATES.filter((t) => t.group === g).map((t) => {
               const ratio = t.h / t.w;
               return (
-                <button key={t.name} className="template-card" onClick={() => editor.setDocSize(t.w, t.h)}>
+                <button key={t.name} className="template-card" onClick={() => resize(t.w, t.h)}>
                   <span
                     className="template-thumb"
                     style={{

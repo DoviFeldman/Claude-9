@@ -3,6 +3,7 @@
 // via useEditor() and re-render when `version` bumps.
 
 import * as fabric from 'fabric';
+import { isCompact } from '../compact';
 import { hexWithAlpha } from './colors';
 import { saveDoc, type SavedDoc } from './db';
 import { ensureFont } from './fonts';
@@ -32,17 +33,42 @@ const SELECTION_STYLE = {
   cornerStrokeColor: '#b8bfc9',
   cornerStyle: 'circle' as const,
   cornerSize: 11,
-  touchCornerSize: 22,
+  touchCornerSize: 28,
   borderColor: '#8b3dff',
   borderScaleFactor: 1.6,
   borderOpacityWhenMoving: 0.6,
 };
+
+/**
+ * When an element is tiny on screen its side handles sit on top of the corner
+ * ones and hide what's underneath. Skip the side handles until there's room.
+ */
+function hideCrowdedHandles(obj: fabric.FabricObject): void {
+  const room = 34;
+  const patch = (keys: string[], size: (o: fabric.InteractiveFabricObject) => number) => {
+    for (const key of keys) {
+      const control = obj.controls[key];
+      if (!control) continue;
+      control.getVisibility = (o, k) =>
+        fabric.Control.prototype.getVisibility.call(control, o, k)
+        && size(o) * (o.canvas?.getZoom() ?? 1) >= room;
+    }
+  };
+  // lines have no height at all, so their end handles always stay
+  const isLine = obj instanceof fabric.Line;
+  if (!isLine) patch(['ml', 'mr'], (o) => o.getScaledHeight());
+  // on a short line of text the middle handles would cover the words, too
+  patch(['mt', 'mb'], (o) => (isTextObject(obj)
+    ? Math.min(o.getScaledWidth(), o.getScaledHeight())
+    : o.getScaledWidth()));
+}
 
 export function decorate(obj: fabric.FabricObject): void {
   obj.set(SELECTION_STYLE);
   // rotation snapping: magnetic near multiples of 15°, free otherwise
   obj.snapAngle = 15;
   obj.snapThreshold = 4;
+  hideCrowdedHandles(obj);
   // QR codes select as a whole block; other paths hit-test per pixel
   if (obj instanceof fabric.Path && (obj as any).shapeKind !== 'qr') obj.perPixelTargetFind = true;
 }
@@ -75,7 +101,7 @@ class Editor {
   zoom = 1;
   zoomMode: 'fit' | 'manual' = 'fit';
   tool: ToolMode = 'select';
-  panelTab: PanelTab = 'design';
+  panelTab: PanelTab = isCompact() ? null : 'design'; // phones start on the canvas
   brush = { color: '#1a1a1a', size: 6, opacity: 1 };
 
   crop: CropState | null = null;
@@ -588,10 +614,11 @@ class Editor {
   }
 
   zoomToFit(): void {
-    const pad = 96;
+    // room for the floating toolbar and page header, so the whole page is visible
+    const [padX, padY] = isCompact() ? [32, 118] : [96, 132];
     const z = Math.min(
-      (this.containerSize.w - pad) / this.docW,
-      (this.containerSize.h - pad) / this.docH,
+      (this.containerSize.w - padX) / this.docW,
+      (this.containerSize.h - padY) / this.docH,
     );
     this.zoom = Math.min(2.5, Math.max(0.05, z));
     this.zoomMode = 'fit';
@@ -729,7 +756,13 @@ class Editor {
     canvas.add(obj);
     canvas.setActiveObject(obj);
     canvas.requestRenderAll();
-    this.setTool('select');
+    this.afterAdd();
+  }
+
+  /** Back to selecting; on phones also close the panel that covers the page. */
+  private afterAdd(): void {
+    if (isCompact()) this.setPanelTab(null);
+    else this.setTool('select');
   }
 
   addShape(kind: ShapeKind): void {
@@ -808,7 +841,7 @@ class Editor {
       qr.setCoords();
       canvas.setActiveObject(qr);
       canvas.requestRenderAll();
-      this.setTool('select');
+      this.afterAdd();
     } else {
       const s = this.baseSize();
       qr.scale(s / (qr.width || modules));

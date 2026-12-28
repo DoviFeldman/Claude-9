@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { editor } from '../editor/Editor';
 import { useEditor } from '../editor/useEditor';
+import { useEscape } from '../useEscape';
 import { uploadsAll, uploadGet, uploadPut, type UploadRecord } from '../editor/db';
 import {
   applyJpegMeta, applyPngMeta, exifDateToInput, getExportMeta, hasAnyMetaValue,
@@ -389,6 +390,10 @@ function DownloadsTab() {
 export function MetadataModal() {
   useEditor();
   const [tab, setTab] = useState<'inspect' | 'downloads'>('inspect');
+  useEscape(editor.metadataModalOpen, () => {
+    editor.metadataModalOpen = false;
+    editor.notify();
+  });
   if (!editor.metadataModalOpen) return null;
   const close = () => {
     editor.metadataModalOpen = false;

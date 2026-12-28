@@ -1,5 +1,6 @@
 import { editor, type PanelTab } from '../editor/Editor';
 import { useEditor } from '../editor/useEditor';
+import { Grabber } from './Grabber';
 import { Icon } from './icons';
 import { DesignPanel } from './panels/DesignPanel';
 import { ElementsPanel } from './panels/ElementsPanel';
@@ -25,6 +26,7 @@ export function Sidebar() {
         {TABS.map((t) => (
           <button
             key={t.id}
+            aria-pressed={tab === t.id}
             className={`rail-item${tab === t.id ? ' active' : ''}`}
             onClick={() => editor.setPanelTab(tab === t.id ? null : t.id)}
           >
@@ -34,10 +36,14 @@ export function Sidebar() {
         ))}
       </nav>
       {tab && (
-        <div className="panel">
-          <button className="panel-close icon-btn" onClick={() => editor.setPanelTab(null)} title="Close panel">
-            <Icon name="chevronLeft" size={16} />
-          </button>
+        <div className={`panel panel-${tab}`}>
+          <Grabber onClose={() => editor.setPanelTab(null)} />
+          <div className="panel-head">
+            <span className="panel-head-title">{TABS.find((t) => t.id === tab)?.label}</span>
+            <button className="panel-close icon-btn" onClick={() => editor.setPanelTab(null)} title="Close panel" aria-label="Close panel">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
           {tab === 'design' && <DesignPanel />}
           {tab === 'elements' && <ElementsPanel />}
           {tab === 'text' && <TextPanel />}

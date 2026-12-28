@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { editor } from './editor/Editor';
 import { useEditor } from './editor/useEditor';
+import { useEscape } from './useEscape';
 import { loadSavedDoc, purgeExpired } from './editor/db';
 import { importPDF } from './editor/importers';
 import { subscribeToasts, type Toast } from './editor/toast';
@@ -15,8 +16,9 @@ import { MetadataModal } from './components/MetadataModal';
 function PdfImportModal() {
   useEditor();
   const file = editor.pendingPdf;
-  if (!file) return null;
   const close = () => { editor.pendingPdf = null; editor.notify(); };
+  useEscape(!!file, close);
+  if (!file) return null;
   const run = (mode: 'editable' | 'flatten') => {
     close();
     void importPDF(file, mode);
